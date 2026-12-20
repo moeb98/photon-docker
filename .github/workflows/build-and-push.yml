@@ -109,7 +109,7 @@ jobs:
                 IS_PRERELEASE="${IS_PRERELEASE}"
 
                 REPO_NAME="${{ github.repository }}"
-                DOCKERHUB_REPO="${REPO_NAME,,}"
+                DOCKERHUB_REPO="mrmoe/photon-docker"
                 GHCR_REPO="ghcr.io/${REPO_NAME,,}"
 
                 TAGS="$DOCKERHUB_REPO:$CONTAINER_VERSION,$GHCR_REPO:$CONTAINER_VERSION"

@@ -1,4 +1,4 @@
-![Docker Pulls](https://img.shields.io/docker/pulls/rtuszik/photon-docker) ![Docker Image Size](https://img.shields.io/docker/image-size/rtuszik/photon-docker) ![Docker Image Version](https://img.shields.io/docker/v/rtuszik/photon-docker) ![GitHub Release](https://img.shields.io/github/v/release/komoot/photon?label=Photon) ![Lint Status](https://github.com/rtuszik/photon-docker/actions/workflows/lint.yml/badge.svg)
+![Docker Pulls](https://img.shields.io/docker/pulls/mrmoe/photon-docker) ![Docker Image Size](https://img.shields.io/docker/image-size/mrmoe/photon-docker) ![Docker Image Version](https://img.shields.io/docker/v/mrmoe/photon-docker) ![GitHub Release](https://img.shields.io/github/v/release/komoot/photon?label=Photon) ![Lint Status](https://github.com/moeb98/photon-docker/actions/workflows/lint.yml/badge.svg)
 
 # Photon Docker Image
 
@@ -33,7 +33,7 @@ enhancing data privacy and integration capabilities with services like [Dawarich
 ```yaml
 services:
     photon:
-        image: rtuszik/photon-docker:latest
+        image: mrmoe/photon-docker:latest
         environment:
             - UPDATE_STRATEGY=PARALLEL
             - UPDATE_INTERVAL=720h # Check for updates every 30 days
@@ -93,7 +93,7 @@ To run the whole container as a non-root user instead, set `user:` in your compo
 ```yaml
 services:
     photon:
-        image: rtuszik/photon-docker:latest
+        image: mrmoe/photon-docker:latest
         user: "1000:1000"
         volumes:
             - ./photon_data:/photon/data
@@ -122,7 +122,7 @@ Set `IMPORT_MODE=jsonl` and list one or more regions in `REGION` (comma-separate
 ```yaml
 services:
     photon:
-        image: rtuszik/photon-docker:latest
+        image: mrmoe/photon-docker:latest
         environment:
             - IMPORT_MODE=jsonl
             - REGION=germany,austria,switzerland-liechtenstein
