@@ -3,6 +3,7 @@ FROM ubuntu:noble@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e8
 ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
+    && apt-get -y upgrade \
     && apt-get -y install --no-install-recommends \
     python3.12 \
     && rm -rf /var/lib/apt/lists/*
@@ -29,6 +30,7 @@ ARG PUID=9011
 ARG PGID=9011
 
 RUN apt-get update \
+    && apt-get -y upgrade \
     && apt-get -y install --no-install-recommends \
     lbzip2 \
     gosu \
