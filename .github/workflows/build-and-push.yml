@@ -3,13 +3,6 @@ name: Build and Publish Docker Image
 
 on:
     workflow_dispatch:
-        inputs:
-            container_version:
-                description: "SemVer version to build (e.g., 1.2.3 or 1.2.3-beta)"
-                required: true
-            photon_version:
-                description: "Photon version (optional - will read from .last_release if not provided)"
-                required: false
 
     release:
         types: [published]
@@ -52,21 +45,17 @@ jobs:
             - name: Extract version information
               id: version_info
               run: |
-                if [ -f ".last_release" ]; then
-                  PHOTON_VERSION=$(cat .last_release | tr -d '[:space:]')
-
-                  if [[ -z "$PHOTON_VERSION" || ! "$PHOTON_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-                    echo "Error: .last_release is missing, empty, or contains an invalid version: '$PHOTON_VERSION'"
-                    exit 1
-                  fi
-                  echo "Read photon version from .last_release: $PHOTON_VERSION"
-                else
-                  PHOTON_VERSION="${GITHUB_EVENT_INPUTS_PHOTON_VERSION}"
-                  if [[ -z "$PHOTON_VERSION" ]]; then
-                    echo "Error: PHOTON_VERSION must be provided when .last_release file is missing"
-                    exit 1
-                  fi
+                if [ ! -f ".last_release" ]; then
+                  echo "Error: .last_release is missing"
+                  exit 1
                 fi
+
+                PHOTON_VERSION=$(tr -d '[:space:]' < .last_release)
+                if [[ -z "$PHOTON_VERSION" || ! "$PHOTON_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                  echo "Error: .last_release is empty or contains an invalid version: '$PHOTON_VERSION'"
+                  exit 1
+                fi
+                echo "Read photon version from .last_release: $PHOTON_VERSION"
 
                 if [ "${{ github.event_name }}" == "release" ]; then
                   CONTAINER_VERSION="${GITHUB_EVENT_RELEASE_TAG_NAME}"
@@ -76,18 +65,12 @@ jobs:
                   SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
                   CONTAINER_VERSION="dev-${SHORT_SHA}"
                   IS_PRERELEASE="true"
-                elif [ "${{ github.event_name }}" == "pull_request" ]; then
-                  CONTAINER_VERSION="pr-${{ github.event.pull_request.number }}"
-                  IS_PRERELEASE="true"
+                elif [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+                  CONTAINER_VERSION="$PHOTON_VERSION"
+                  IS_PRERELEASE="false"
                 else
-                  CONTAINER_VERSION="${GITHUB_EVENT_INPUTS_CONTAINER_VERSION}"
-                  CONTAINER_VERSION="${CONTAINER_VERSION#v}"
-
-                  if [[ "$CONTAINER_VERSION" == *"-beta"* ]]; then
-                    IS_PRERELEASE="true"
-                  else
-                    IS_PRERELEASE="false"
-                  fi
+                  echo "Error: Unsupported workflow event: ${{ github.event_name }}"
+                  exit 1
                 fi
 
                 echo "CONTAINER_VERSION=$CONTAINER_VERSION" >> "$GITHUB_ENV"
@@ -98,9 +81,7 @@ jobs:
                 echo "Photon Version: $PHOTON_VERSION"
                 echo "Is Prerelease: $IS_PRERELEASE"
               env:
-                GITHUB_EVENT_INPUTS_PHOTON_VERSION: ${{ github.event.inputs.photon_version }}
                 GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-                GITHUB_EVENT_INPUTS_CONTAINER_VERSION: ${{ github.event.inputs.container_version }}
 
             - name: Generate Docker tags with semver support
               id: generate_tags
