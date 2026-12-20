@@ -3,12 +3,23 @@
 	"extends": [
 		"config:best-practices",
 		":enablePreCommit",
-		"local>rtuszik/renovate-config"
+		"config:recommended",
+		":configMigration",
+		":pinDevDependencies",
+		"abandonments:recommended",
+		"mergeConfidence:all-badges"
 	],
+	"dependencyDashboardOSVVulnerabilitySummary": "all",
+	"osvVulnerabilityAlerts": true,
+	"minimumReleaseAge": "3 days",
+	"minimumReleaseAgeBehaviour": "timestamp-optional",
 	"prConcurrentLimit": 0,
+	"prHourlyLimit": 0,
 	"prCreation": "not-pending",
 	"rebaseWhen": "behind-base-branch",
 	"labels": ["renovate"],
+	"semanticCommits": "enabled",
+	"pre-commit": { "enabled": true },
 	"baseBranchPatterns": ["dev"],
 	"useBaseBranchConfig": "merge",
 	"packageRules": [
@@ -26,6 +37,11 @@
 			"matchUpdateTypes": ["major"],
 			"addLabels": ["dependencies", "major"],
 			"minimumReleaseAge": "7 days"
+		},
+		{
+			"automerge": true,
+			"matchCurrentVersion": "!/^0/",
+			"matchUpdateTypes": ["patch"]
 		},
 		{
 			"matchDepTypes": ["devDependencies", "dev"],
@@ -66,12 +82,27 @@
 				"ghcr.io/astral-sh/uv",
 				"uv_build"
 			]
+		},
+		{
+			"description": "Schedule weekly updates for Renovate",
+			"matchDatasources": ["npm"],
+			"matchPackageNames": ["renovate"],
+			"extends": ["schedule:weekly"]
 		}
 	],
 
 	"customManagers": [
 		{
-			// updates ruff target version
+			"customType": "regex",
+			"managerFilePatterns": ["/biome\\.json$/"],
+			"matchStrings": [
+				"\"\\$schema\":\\s*\"https://biomejs\\.dev/schemas/(?<currentValue>[^/]+)/schema\\.json\""
+			],
+			"depNameTemplate": "@biomejs/biome",
+			"datasourceTemplate": "npm",
+			"depTypeTemplate": "devDependencies"
+		},
+		{
 			"customType": "regex",
 			"managerFilePatterns": ["/^pyproject\\.toml$/"],
 			"matchStrings": ["target-version = \"py3(?<minor>\\d+)\""],

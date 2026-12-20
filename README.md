@@ -288,11 +288,6 @@ The Photon API is available at:
 http://localhost:2322/api?q=Harare
 ```
 
-## Contributing
-
-Contributions are welcome.
-Please checkout the [Contribution Guidelines](CONTRIBUTING.md).
-
 ## License
 
 This project is licensed under the Apache License, Version 2.0.
